@@ -29,7 +29,7 @@ O projeto está pronto para hospedagem estática na Vercel (sem necessidade de e
 1. **Via GitHub (recomendado)**:
    - Suba esta pasta para um repositório no GitHub.
    - Na Vercel, clique em **Add New Project** e importe o repositório.
-   - Mantenha **Framework Preset** como `Other` e **Build Command** vazio.
+   - Mantenha **Framework Preset** como `Other` (o `vercel.json` já define `outputDirectory: "."` e `buildCommand: ""`).
    - Clique em **Deploy**.
 
 2. **Via Vercel CLI**:

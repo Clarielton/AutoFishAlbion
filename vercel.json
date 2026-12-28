@@ -1,6 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "",
+  "outputDirectory": ".",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/auto_fish_albion_p_gina_de_vendas.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.mp4",

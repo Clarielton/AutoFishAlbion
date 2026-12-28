@@ -21,7 +21,10 @@ const MIME_TYPES = {
 
 function resolveSafePath(urlPath) {
   const decoded = decodeURIComponent((urlPath || "/").split("?")[0]);
-  const relativePath = decoded === "/" ? DEFAULT_PAGE : decoded.replace(/^\/+/, "");
+  const relativePath =
+    decoded === "/" || decoded === "/auto_fish_albion_p_gina_de_vendas.html"
+      ? DEFAULT_PAGE
+      : decoded.replace(/^\/+/, "");
   const fullPath = path.resolve(ROOT_DIR, relativePath);
   if (!fullPath.startsWith(ROOT_DIR)) {
     return null;
