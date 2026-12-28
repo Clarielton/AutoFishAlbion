@@ -8,11 +8,11 @@
 - `server.js`: Servidor local Node.js (com suporte a streaming `Range` para o vídeo `.mp4`).
 - `package.json`: Configuração e script de inicialização (`npm start`).
 
-## Como Configurar seu Número do Telegram
+## Como Configurar o Contato do Telegram
 1. Abra o arquivo `index.html`.
 2. Procure pela constante `TELEGRAM_CONTATO` (próximo ao final do arquivo, na seção `<script>`).
-3. Substitua `"+55SEUNUMEROAQUI"` pelo seu número com DDI + DDD (ex: `"+5511999999999"`) ou pelo seu `@usuário`.
-4. Todos os botões de compra e contato do site serão atualizados automaticamente para `https://t.me/...`.
+3. Atualmente está configurada para `https://t.me/AutofishAlbion_bot`, mas aceita link completo (`https://t.me/...`), `@usuário` ou número com DDI + DDD (ex: `"+5511999999999"`).
+4. Todos os botões de compra e contato do site serão atualizados automaticamente.
 
 ## Como Executar Localmente
 No terminal, dentro da pasta do projeto:

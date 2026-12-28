@@ -928,13 +928,16 @@
     <script>
         // =========================================================================
         // CONFIGURAÇÃO DO TELEGRAM:
-        // Coloque seu número com DDI + DDD (ex: "+5511999999999")
-        // ou seu @usuário (ex: "seu_usuario")
+        // Coloque o link completo (ex: "https://t.me/AutofishAlbion_bot"),
+        // seu @usuário (ex: "seu_usuario") ou número com DDI + DDD
         // =========================================================================
-        const TELEGRAM_CONTATO = "+5547996621559";
+        const TELEGRAM_CONTATO = "https://t.me/AutofishAlbion_bot";
 
         const formatTelegramUrl = (contato) => {
             const limpo = String(contato || "").trim();
+            if (/^https?:\/\//i.test(limpo)) {
+                return limpo;
+            }
             const somenteDigitos = limpo.replace(/[\s()-]/g, "");
             if (/^\+?\d{8,15}$/.test(somenteDigitos)) {
                 return `https://t.me/${somenteDigitos.startsWith("+") ? somenteDigitos : "+" + somenteDigitos}`;
