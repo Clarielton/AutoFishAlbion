@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Fish Albion — Farme Prata e Fama no Piloto Automático</title>
+    <meta name="description"
+        content="Automação visual externa para pesca no Albion Online. 100% externo, auto-calibrável e funcional em todos os biomas.">
+
+    <!-- Google Fonts: Cinzel (Títulos RPG) & Lato (Leitura) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Lato:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Cinzel', 'serif'],
+                        sans: ['Lato', 'sans-serif'],
+                    },
+                    colors: {
+                        stoneDark: '#110d0a',
+                        leatherDark: '#1a1410',
+                        panelDark: '#231b15',
+                        parchment: '#e6d8be',
+                        parchmentMuted: '#b8a68a',
+                        goldAged: '#d4a24c',
+                        goldBright: '#f3c86d',
+                        bronzeDark: '#8a6427',
+                        crimsonBase: '#9e1b1b',
+                        crimsonBright: '#c42323',
+                        crimsonHover: '#d92d2d',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #110d0a;
+            color: #e6d8be;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(212, 162, 76, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 15% 40%, rgba(158, 27, 27, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 70%, rgba(138, 100, 39, 0.08) 0%, transparent 45%),
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 10px);
+        }
+
+        /* Texto metálico dourado estilo títulos do Albion */
+        .gold-text {
+            background: linear-gradient(180deg, #fff1c9 0%, #f3c86d 38%, #d4a24c 72%, #9a6e25 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+        }
+
+        /* Barra superior de ferro e ouro */
+        .albion-header {
+            background: linear-gradient(180deg, rgba(26, 20, 16, 0.97) 0%, rgba(17, 13, 10, 0.94) 100%);
+            border-bottom: 2px solid #8a6427;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(243, 200, 109, 0.25);
+        }
+
+        /* Botão Carmesim estilo "Jogar Agora" do Albion Online */
+        .btn-crimson {
+            background: linear-gradient(180deg, #c42323 0%, #9e1b1b 55%, #731111 100%);
+            border: 2px solid #d4a24c;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 226, 168, 0.45),
+                inset 0 -2px 6px rgba(0, 0, 0, 0.45),
+                0 6px 20px rgba(0, 0, 0, 0.65);
+            transition: all 0.25s ease;
+        }
+
+        .btn-crimson:hover {
+            background: linear-gradient(180deg, #d92d2d 0%, #b32020 55%, #821414 100%);
+            border-color: #f3c86d;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 236, 190, 0.65),
+                0 0 20px rgba(212, 162, 76, 0.35),
+                0 8px 24px rgba(0, 0, 0, 0.75);
+            transform: translateY(-2px);
+        }
+
+        /* Botão Secundário Dourado/Bronze */
+        .btn-gold-outline {
+            background: linear-gradient(180deg, rgba(42, 32, 23, 0.9) 0%, rgba(26, 20, 16, 0.95) 100%);
+            border: 2px solid #8a6427;
+            color: #f3c86d;
+            box-shadow: inset 0 1px 0 rgba(243, 200, 109, 0.25), 0 4px 14px rgba(0, 0, 0, 0.55);
+            transition: all 0.25s ease;
+        }
+
+        .btn-gold-outline:hover {
+            border-color: #f3c86d;
+            background: linear-gradient(180deg, rgba(58, 43, 30, 0.95) 0%, rgba(35, 27, 21, 0.98) 100%);
+            color: #fff1c9;
+            transform: translateY(-2px);
+        }
+
+        /* Card estilo Tooltip de Item/Habilidade do Albion */
+        .albion-card {
+            background: linear-gradient(180deg, #231b15 0%, #17110d 100%);
+            border: 1px solid #6b4e23;
+            box-shadow:
+                inset 0 0 0 1px rgba(243, 200, 109, 0.12),
+                inset 0 12px 24px rgba(0, 0, 0, 0.35),
+                0 10px 28px rgba(0, 0, 0, 0.6);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .albion-card:hover {
+            border-color: #d4a24c;
+            transform: translateY(-4px);
+            box-shadow:
+                inset 0 0 0 1px rgba(243, 200, 109, 0.3),
+                0 14px 32px rgba(0, 0, 0, 0.75),
+                0 0 18px rgba(212, 162, 76, 0.15);
+        }
+
+        /* Cantoneiras ornamentais douradas */
+        .corner-ornament {
+            position: relative;
+        }
+
+        .corner-ornament::before,
+        .corner-ornament::after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: #d4a24c;
+            pointer-events: none;
+        }
+
+        .corner-ornament::before {
+            top: -2px;
+            left: -2px;
+            border-top: 2px solid #d4a24c;
+            border-left: 2px solid #d4a24c;
+        }
+
+        .corner-ornament::after {
+            bottom: -2px;
+            right: -2px;
+            border-bottom: 2px solid #d4a24c;
+            border-right: 2px solid #d4a24c;
+        }
+
+        /* Moldura de Relíquia (Vídeo e Card de Oferta) */
+        .relic-frame {
+            background: linear-gradient(145deg, #2b2017 0%, #140f0c 100%);
+            border: 2px solid #a87c34;
+            box-shadow:
+                inset 0 0 0 2px #110d0a,
+                inset 0 0 0 3px rgba(243, 200, 109, 0.25),
+                0 20px 50px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Divisor horizontal medieval */
+        .medieval-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 1.25rem auto;
+            max-width: 280px;
+        }
+
+        .medieval-divider::before,
+        .medieval-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #a87c34, transparent);
+        }
+
+        /* Animação do Minigame no Fallback do Vídeo */
+        @keyframes bobberGlide {
+
+            0%,
+            100% {
+                transform: translateX(-22px);
+            }
+
+            50% {
+                transform: translateX(22px);
+            }
+        }
+
+        .animate-bobber {
+            animation: bobberGlide 2.1s ease-in-out infinite;
+        }
+
+        @keyframes progressFill {
+            0% {
+                width: 32%;
+            }
+
+            50% {
+                width: 88%;
+            }
+
+            100% {
+                width: 32%;
+            }
+        }
+
+        .animate-progress {
+            animation: progressFill 5s ease-in-out infinite;
+        }
+
+        /* Animação suave de aparição ao rolar */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-goldAged/30 selection:text-goldBright">
+
+    <!-- ==================== 1. HEADER FIXO (BARRA DE FERRO/OURO) ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 albion-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo Medieval (Escudo + Anzol Dourado) -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div
+                        class="w-10 h-10 rounded-lg bg-gradient-to-b from-[#2c2118] to-[#140f0b] border-2 border-goldAged flex items-center justify-center shadow-lg group-hover:border-goldBright transition-colors">
+                        <svg class="w-6 h-6 text-goldBright" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- Escudo -->
+                            <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"
+                                fill="rgba(212,162,76,0.12)" />
+                            <!-- Anzol Dourado -->
+                            <path d="M13 7v6.5a2.5 2.5 0 0 1-5 0V12l1.5 1.5" />
+                            <circle cx="13" cy="6.5" r="1" />
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <span class="font-display font-black text-base sm:text-xl tracking-wider gold-text block">
+                            AUTO FISH ALBION
+                        </span>
+                        <span class="text-[10px] uppercase tracking-[0.22em] text-parchmentMuted hidden sm:block">
+                            Automação Visual Externa
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Links de Navegação Desktop -->
+                <nav
+                    class="hidden md:flex items-center gap-7 font-display text-xs font-bold uppercase tracking-widest text-parchmentMuted">
+                    <a href="#demo" class="hover:text-goldBright transition-colors">Demonstração</a>
+                    <a href="#recursos" class="hover:text-goldBright transition-colors">Recursos</a>
+                    <a href="#como-funciona" class="hover:text-goldBright transition-colors">Como Funciona</a>
+                    <a href="#plano" class="hover:text-goldBright transition-colors">Plano</a>
+                    <a href="#faq" class="hover:text-goldBright transition-colors">FAQ</a>
+                </nav>
+
+                <!-- Botão Carmesim Desktop + Menu Mobile -->
+                <div class="flex items-center gap-3">
+                    <a href="#plano"
+                        class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-md btn-crimson font-display font-bold text-xs uppercase tracking-widest text-parchment">
+                        Adquirir Agora
+                    </a>
+
+                    <button id="mobile-menu-btn" aria-label="Abrir menu"
+                        class="md:hidden p-2.5 rounded-md bg-panelDark border border-bronzeDark text-goldBright hover:border-goldBright">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu"
+            class="hidden md:hidden bg-leatherDark border-t border-bronzeDark/60 px-4 pt-3 pb-5 space-y-1.5">
+            <a href="#demo"
+                class="block px-3 py-2.5 rounded font-display text-xs uppercase tracking-widest text-parchment hover:bg-panelDark hover:text-goldBright">Demonstração</a>
+            <a href="#recursos"
+                class="block px-3 py-2.5 rounded font-display text-xs uppercase tracking-widest text-parchment hover:bg-panelDark hover:text-goldBright">Recursos</a>
+            <a href="#como-funciona"
+                class="block px-3 py-2.5 rounded font-display text-xs uppercase tracking-widest text-parchment hover:bg-panelDark hover:text-goldBright">Como
+                Funciona</a>
+            <a href="#plano"
+                class="block px-3 py-2.5 rounded font-display text-xs uppercase tracking-widest text-parchment hover:bg-panelDark hover:text-goldBright">Plano</a>
+            <a href="#faq"
+                class="block px-3 py-2.5 rounded font-display text-xs uppercase tracking-widest text-parchment hover:bg-panelDark hover:text-goldBright">FAQ</a>
+            <a href="#" target="_blank" rel="noopener noreferrer"
+                class="telegram-link mt-3 flex items-center justify-center gap-2 w-full px-4 py-3 rounded-md btn-crimson font-display font-bold text-xs uppercase tracking-widest text-parchment">
+                Adquirir Agora — R$ 80
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION ÉPICA ==================== -->
+    <section class="relative pt-28 pb-16 sm:pt-36 sm:pb-24">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- Badge Superior Estilo Selo/Pergaminho -->
+            <div
+                class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-sm bg-panelDark/90 border border-goldAged/60 shadow-md mb-6">
+                <span class="w-2 h-2 rotate-45 bg-goldBright"></span>
+                <span class="font-display font-bold text-[11px] sm:text-xs uppercase tracking-[0.18em] text-goldBright">
+                    Automação Visual Externa • Todos os Biomas
+                </span>
+                <span class="w-2 h-2 rotate-45 bg-goldBright"></span>
+            </div>
+
+            <!-- Título Principal em Cinzel -->
+            <h1
+                class="font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-wide leading-[1.15] gold-text mb-6">
+                Farme Prata e Fama na Pesca no Piloto Automático
+            </h1>
+
+            <!-- Divisor Medieval -->
+            <div class="medieval-divider">
+                <span class="w-2.5 h-2.5 rotate-45 bg-goldAged border border-goldBright inline-block"></span>
+            </div>
+
+            <!-- Subtítulo -->
+            <p class="max-w-2xl mx-auto text-base sm:text-lg text-parchmentMuted leading-relaxed mb-10">
+                O <strong class="text-parchment">Auto Fish Albion</strong> utiliza visão computacional 100% externa
+                (zero injeção de memória) com auto-calibração inteligente. Pesque sem interrupções no <span
+                    class="text-goldBright">pântano, neve, deserto ou floresta</span>.
+            </p>
+
+            <!-- Botões CTA -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+                <a href="#" target="_blank" rel="noopener noreferrer"
+                    class="telegram-link w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-md btn-crimson font-display font-bold text-sm sm:text-base uppercase tracking-wider text-parchment">
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                    </svg>
+                    Comprar no Telegram — R$ 80
+                </a>
+
+                <a href="#demo"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-md btn-gold-outline font-display font-bold text-sm sm:text-base uppercase tracking-wider">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                    Ver Demonstração
+                </a>
+            </div>
+
+            <!-- 4 Selos / Badges Estilo Tier do Albion -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
+                <div class="albion-card rounded-md px-3 py-3 flex items-center justify-center gap-2.5">
+                    <span
+                        class="px-1.5 py-0.5 text-[10px] font-display font-black rounded bg-crimsonBase text-goldBright border border-goldAged/60">T8</span>
+                    <span class="font-display font-bold text-xs uppercase tracking-wider text-parchment">100%
+                        Externo</span>
+                </div>
+                <div class="albion-card rounded-md px-3 py-3 flex items-center justify-center gap-2.5">
+                    <span
+                        class="px-1.5 py-0.5 text-[10px] font-display font-black rounded bg-bronzeDark/60 text-goldBright border border-goldAged/60">AUTO</span>
+                    <span
+                        class="font-display font-bold text-xs uppercase tracking-wider text-parchment">Auto-Calibração</span>
+                </div>
+                <div class="albion-card rounded-md px-3 py-3 flex items-center justify-center gap-2.5">
+                    <span
+                        class="px-1.5 py-0.5 text-[10px] font-display font-black rounded bg-emerald-900/80 text-emerald-300 border border-emerald-500/50">ALL</span>
+                    <span class="font-display font-bold text-xs uppercase tracking-wider text-parchment">Todos os
+                        Biomas</span>
+                </div>
+                <div class="albion-card rounded-md px-3 py-3 flex items-center justify-center gap-2.5">
+                    <span
+                        class="px-1.5 py-0.5 text-[10px] font-display font-black rounded bg-sky-900/80 text-sky-300 border border-sky-400/50">HUD</span>
+                    <span
+                        class="font-display font-bold text-xs uppercase tracking-wider text-parchment">Click-Through</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. SEÇÃO DE DEMONSTRAÇÃO (MOLDURA DE RELÍQUIA) ==================== -->
+    <section id="demo" class="py-14 sm:py-20 reveal">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <span class="font-display text-xs font-bold uppercase tracking-[0.22em] text-goldAged">
+                    Gravação em Tempo Real
+                </span>
+                <h2 class="font-display font-black text-2xl sm:text-4xl uppercase tracking-wide gold-text mt-2">
+                    Veja a Relíquia em Ação
+                </h2>
+                <div class="medieval-divider">
+                    <span class="w-2 h-2 rotate-45 bg-goldAged inline-block"></span>
+                </div>
+            </div>
+
+            <!-- Moldura de Relíquia em Ouro e Ferro -->
+            <div class="relic-frame corner-ornament rounded-lg p-2 sm:p-3">
+                <!-- Barra Superior da Moldura -->
+                <div
+                    class="flex items-center justify-between px-4 py-2 bg-[#140f0c] border-b border-bronzeDark/60 text-xs">
+                    <span class="font-display font-bold uppercase tracking-widest text-goldAged text-[11px]">
+                        ⚔ Albion Online • Auto Fish HUD v2.0
+                    </span>
+                    <span class="font-mono text-[11px] text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        DETECÇÃO ATIVA
+                    </span>
+                </div>
+
+                <!-- Container 16:9 -->
+                <div class="relative aspect-video bg-[#0b0907] overflow-hidden">
+                    <!--
+                        =======================================================================
+                        VÍDEO DE DEMONSTRAÇÃO (AUTO FISHING ALBION.mp4 na pasta do projeto)
+                        =======================================================================
+                    -->
+                    <video id="demo-video" class="w-full h-full object-cover" controls autoplay muted loop playsinline>
+                        <source src="AUTO%20FISHING%20ALBION.mp4" type="video/mp4">
+                    </video>
+
+                    <!-- Fallback Visual Interativo (Exibido automaticamente se demo.mp4 não estiver na pasta) -->
+                    <div id="video-fallback"
+                        class="hidden absolute inset-0 flex flex-col items-center justify-center p-6"
+                        style="background: radial-gradient(circle at 50% 45%, rgba(212, 162, 76, 0.14), rgba(14, 11, 8, 0.96) 72%);">
+
+                        <!-- HUD Overlay Simulado no Canto Superior Esquerdo -->
+                        <div
+                            class="hidden sm:block absolute top-4 left-4 rounded bg-[#110d0a]/90 border border-goldAged/50 px-3.5 py-2.5 font-mono text-[11px] leading-relaxed shadow-xl text-left">
+                            <div class="text-goldBright font-bold">ESTADO: MINIGAME (AUTO)</div>
+                            <div class="text-parchment">Peixes: <span class="text-emerald-400 font-bold">37</span> |
+                                Fator: <span class="text-goldBright">1.25x</span></div>
+                            <div class="text-parchmentMuted">Auto-Calib: ON • Insert: Ocultar</div>
+                        </div>
+
+                        <!-- Simulação da Barra do Minigame do Albion -->
+                        <div
+                            class="w-72 sm:w-96 rounded-md bg-[#16110d]/95 border-2 border-bronzeDark p-4 shadow-2xl mb-5">
+                            <div
+                                class="flex justify-between items-center font-display text-[11px] font-bold uppercase tracking-widest mb-2">
+                                <span class="text-goldBright">Rastreador Preditivo</span>
+                                <span class="text-emerald-400">● PULL</span>
+                            </div>
+                            <!-- Barra Verde do Minigame -->
+                            <div
+                                class="relative h-6 rounded-sm bg-gradient-to-r from-[#9e1b1b] via-[#2ea043] to-[#9e1b1b] border border-goldAged/60 flex items-center justify-center overflow-hidden">
+                                <!-- Alvo Central -->
+                                <div class="w-0.5 h-full bg-white/90 z-10"></div>
+                                <!-- Boia Travada no Centro -->
+                                <div
+                                    class="absolute w-4 h-4 rounded-full bg-goldBright border-2 border-white shadow-lg animate-bobber">
+                                </div>
+                            </div>
+                            <!-- Barra Azul de Progresso -->
+                            <div
+                                class="mt-2.5 h-2.5 w-full rounded-sm bg-[#0c0907] border border-bronzeDark/60 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 animate-progress"></div>
+                            </div>
+                        </div>
+
+                        <p
+                            class="font-display font-bold text-xs sm:text-sm uppercase tracking-widest text-goldBright text-center">
+                            Simulação do Overlay em Tempo Real
+                        </p>
+                        <p class="text-xs text-parchmentMuted mt-1 text-center max-w-md">
+                            Coloque seu arquivo <code
+                                class="text-goldBright bg-panelDark px-1.5 py-0.5 rounded">demo.mp4</code> na pasta do
+                            site para reproduzir sua gravação automaticamente aqui.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. RECURSOS (CARDS TOOLTIP DO ALBION) ==================== -->
+    <section id="recursos" class="py-16 sm:py-24 reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <span class="font-display text-xs font-bold uppercase tracking-[0.22em] text-goldAged">
+                    Atributos da Ferramenta
+                </span>
+                <h2 class="font-display font-black text-2xl sm:text-4xl uppercase tracking-wide gold-text mt-2">
+                    Forjado para Máxima Estabilidade
+                </h2>
+                <div class="medieval-divider">
+                    <span class="w-2 h-2 rotate-45 bg-goldAged inline-block"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="albion-card corner-ornament rounded-md p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div
+                            class="w-12 h-12 rounded bg-stoneDark border border-goldAged/70 flex items-center justify-center text-goldBright shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 rounded-sm bg-crimsonBase/80 border border-goldAged/50 font-display text-[10px] font-bold uppercase tracking-wider text-parchment">
+                            Seguro
+                        </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        100% Externo
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Visão computacional pura sem mexer na memória ou nos arquivos do jogo. Envia apenas cliques
+                        naturais do Windows (Win32).
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="albion-card corner-ornament rounded-md p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div
+                            class="w-12 h-12 rounded bg-stoneDark border border-goldAged/70 flex items-center justify-center text-goldBright shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 rounded-sm bg-emerald-950 border border-emerald-500/50 font-display text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                            Universal
+                        </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Imune a Biomas e Plantas
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Diferença de fundo (Antes vs. Depois) + validação da barra azul que ignora vitórias-régias,
+                        grama e outros players ao redor.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="albion-card corner-ornament rounded-md p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div
+                            class="w-12 h-12 rounded bg-stoneDark border border-goldAged/70 flex items-center justify-center text-goldBright shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                            </svg>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 rounded-sm bg-bronzeDark/40 border border-goldAged/60 font-display text-[10px] font-bold uppercase tracking-wider text-goldBright">
+                            Inteligente
+                        </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Auto-Calibração em Tempo Real
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Nivela a sensibilidade da fisgada e encontra a posição da barra do minigame sozinho em qualquer
+                        resolução de monitor.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="albion-card corner-ornament rounded-md p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div
+                            class="w-12 h-12 rounded bg-stoneDark border border-goldAged/70 flex items-center justify-center text-goldBright shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 rounded-sm bg-bronzeDark/40 border border-goldAged/60 font-display text-[10px] font-bold uppercase tracking-wider text-goldBright">
+                            Precisão
+                        </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Minigame Preditivo
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Calcula a velocidade e a direção do ícone em tempo real, mantendo a boia travada no centro da
+                        zona verde sem perder o peixe.
+                    </p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="albion-card corner-ornament rounded-md p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div
+                            class="w-12 h-12 rounded bg-stoneDark border border-goldAged/70 flex items-center justify-center text-goldBright shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 rounded-sm bg-sky-950 border border-sky-400/50 font-display text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                            HUD Ao Vivo
+                        </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Overlay Transparente
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Click-through sobre o jogo: exibe peixes capturados, status ao vivo e medidor de fisgada. Oculte
+                        quando quiser com <strong class="text-parchment">Insert</strong>.
+                    </p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="albion-card corner-ornament rounded-md p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div
+                            class="w-12 h-12 rounded bg-stoneDark border border-goldAged/70 flex items-center justify-center text-goldBright shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 rounded-sm bg-bronzeDark/40 border border-goldAged/60 font-display text-[10px] font-bold uppercase tracking-wider text-goldBright">
+                            Plug &amp; Play
+                        </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Simples de Rodar
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Executável <strong class="text-parchment">.EXE</strong> pronto para uso. Sem precisar instalar
+                        Python, drivers de rede ou configurações complicadas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. COMO FUNCIONA (DIÁRIO DE MISSÃO — I, II, III) ==================== -->
+    <section id="como-funciona" class="py-16 sm:py-24 bg-leatherDark/70 border-y border-bronzeDark/40 reveal">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <span class="font-display text-xs font-bold uppercase tracking-[0.22em] text-goldAged">
+                    Diário de Missão
+                </span>
+                <h2 class="font-display font-black text-2xl sm:text-4xl uppercase tracking-wide gold-text mt-2">
+                    3 Passos para Começar
+                </h2>
+                <div class="medieval-divider">
+                    <span class="w-2 h-2 rotate-45 bg-goldAged inline-block"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Passo I -->
+                <div class="albion-card rounded-md p-7 text-center">
+                    <div
+                        class="w-14 h-14 mx-auto rounded-full bg-stoneDark border-2 border-goldAged flex items-center justify-center font-display font-black text-2xl gold-text mb-5 shadow-lg">
+                        I
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Posicione na Água (F7)
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Aponte o cursor para a água limpa onde deseja pescar e aperte <strong
+                            class="text-parchment">F7</strong> para salvar o ponto de arremesso.
+                    </p>
+                </div>
+
+                <!-- Passo II -->
+                <div class="albion-card rounded-md p-7 text-center">
+                    <div
+                        class="w-14 h-14 mx-auto rounded-full bg-stoneDark border-2 border-goldAged flex items-center justify-center font-display font-black text-2xl gold-text mb-5 shadow-lg">
+                        II
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Ative o Bot (F8)
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Aperte <strong class="text-parchment">F8</strong>. O sensor tira a referência da água daquele
+                        bioma e calibra a sensibilidade automaticamente.
+                    </p>
+                </div>
+
+                <!-- Passo III -->
+                <div class="albion-card rounded-md p-7 text-center">
+                    <div
+                        class="w-14 h-14 mx-auto rounded-full bg-stoneDark border-2 border-goldAged flex items-center justify-center font-display font-black text-2xl gold-text mb-5 shadow-lg">
+                        III
+                    </div>
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wide text-goldBright mb-2">
+                        Colha a Prata
+                    </h3>
+                    <p class="text-sm text-parchmentMuted leading-relaxed">
+                        Acompanhe o contador de peixes no overlay transparente enquanto o Auto Fish Albion faz todo o
+                        trabalho pesado.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. CARD DE OFERTA ÚNICO (BAÚ / PERGAMINHO REAL) ==================== -->
+    <section id="plano" class="py-16 sm:py-24 reveal">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="font-display text-xs font-bold uppercase tracking-[0.22em] text-goldAged">
+                    Tesouro da Guilda
+                </span>
+                <h2 class="font-display font-black text-2xl sm:text-4xl uppercase tracking-wide gold-text mt-2">
+                    Garanta Sua Licença Agora
+                </h2>
+                <div class="medieval-divider">
+                    <span class="w-2 h-2 rotate-45 bg-goldAged inline-block"></span>
+                </div>
+            </div>
+
+            <!-- Card Estilo Baú/Pergaminho Real -->
+            <div class="max-w-lg mx-auto relic-frame corner-ornament rounded-lg p-7 sm:p-10 text-center">
+                <!-- Selo Carmesim no Topo -->
+                <div
+                    class="inline-block px-5 py-1.5 rounded-sm bg-crimsonBase border border-goldAged font-display font-bold text-xs uppercase tracking-[0.2em] text-goldBright shadow-md mb-6">
+                    Passe Trimestral • 90 Dias
+                </div>
+
+                <!-- Preço em Destaque Dourado -->
+                <div class="mb-2">
+                    <span class="font-display font-black text-5xl sm:text-6xl gold-text tracking-tight">
+                        R$ 80,00
+                    </span>
+                </div>
+                <p class="text-xs sm:text-sm text-goldBright font-bold mb-7">
+                    Equivale a apenas R$ 26,66/mês • Menos de R$ 0,90 por dia
+                </p>
+
+                <!-- Lista de Benefícios -->
+                <ul
+                    class="space-y-3.5 text-left text-sm sm:text-base text-parchment border-y border-bronzeDark/50 py-6 mb-8">
+                    <li class="flex items-center gap-3">
+                        <span class="text-goldBright font-bold text-base shrink-0">✦</span>
+                        Acesso completo por 3 meses (Licença HWID)
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-goldBright font-bold text-base shrink-0">✦</span>
+                        Atualizações gratuitas durante todo o plano
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-goldBright font-bold text-base shrink-0">✦</span>
+                        Suporte direto via Telegram
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-goldBright font-bold text-base shrink-0">✦</span>
+                        Guia rápido de instalação e uso
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-goldBright font-bold text-base shrink-0">✦</span>
+                        Compatível com qualquer resolução de tela
+                    </li>
+                </ul>
+
+                <!-- Botão Grande Carmesim -->
+                <a href="#" target="_blank" rel="noopener noreferrer"
+                    class="telegram-link w-full inline-flex items-center justify-center gap-3 px-6 py-4 rounded-md btn-crimson font-display font-bold text-sm sm:text-base uppercase tracking-wider text-parchment">
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                    </svg>
+                    Garantir Acesso pelo Telegram
+                </a>
+
+                <p class="mt-4 text-xs text-parchmentMuted">
+                    Pagamento via Pix • Ativação rápida
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. FAQ INTERATIVO (PERGAMINHO ESCURO) ==================== -->
+    <section id="faq" class="py-16 sm:py-24 bg-leatherDark/60 border-t border-bronzeDark/40 reveal">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="font-display text-xs font-bold uppercase tracking-[0.22em] text-goldAged">
+                    Perguntas Frequentes
+                </span>
+                <h2 class="font-display font-black text-2xl sm:text-4xl uppercase tracking-wide gold-text mt-2">
+                    Dúvidas dos Aventureiros
+                </h2>
+                <div class="medieval-divider">
+                    <span class="w-2 h-2 rotate-45 bg-goldAged inline-block"></span>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <!-- FAQ 1 -->
+                <div class="albion-card rounded-md overflow-hidden">
+                    <button
+                        class="faq-btn w-full flex items-center justify-between p-5 text-left font-display font-bold text-sm sm:text-base text-parchment hover:text-goldBright transition-colors">
+                        <span>Funciona em qualquer bioma (pântano, neve, deserto)?</span>
+                        <svg class="faq-icon w-5 h-5 text-goldAged shrink-0 transition-transform duration-300"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-5 pb-5 pt-3 text-sm text-parchmentMuted leading-relaxed border-t border-bronzeDark/40">
+                        Sim! Como o Auto Fish Albion usa detecção por diferença de fundo (Antes vs. Depois do arremesso)
+                        e valida a barra azul do minigame, ele ignora a cor da água, plantas, vitórias-régias e mudanças
+                        de iluminação em qualquer bioma do jogo.
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="albion-card rounded-md overflow-hidden">
+                    <button
+                        class="faq-btn w-full flex items-center justify-between p-5 text-left font-display font-bold text-sm sm:text-base text-parchment hover:text-goldBright transition-colors">
+                        <span>É seguro? Mexe nos arquivos do jogo?</span>
+                        <svg class="faq-icon w-5 h-5 text-goldAged shrink-0 transition-transform duration-300"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-5 pb-5 pt-3 text-sm text-parchmentMuted leading-relaxed border-t border-bronzeDark/40">
+                        Ele é 100% externo. Nunca injeta DLLs, não lê memória e não modifica nenhum arquivo do Albion
+                        Online. Toda a operação é feita por leitura visual da tela e cliques nativos do Windows.
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="albion-card rounded-md overflow-hidden">
+                    <button
+                        class="faq-btn w-full flex items-center justify-between p-5 text-left font-display font-bold text-sm sm:text-base text-parchment hover:text-goldBright transition-colors">
+                        <span>Como funciona a entrega após pagar?</span>
+                        <svg class="faq-icon w-5 h-5 text-goldAged shrink-0 transition-transform duration-300"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-5 pb-5 pt-3 text-sm text-parchmentMuted leading-relaxed border-t border-bronzeDark/40">
+                        Basta clicar em qualquer botão de compra para falar diretamente comigo no Telegram. Após a
+                        confirmação do Pix (R$ 80,00), envio imediatamente o arquivo .zip pronto para uso, sua chave de
+                        90 dias e o guia rápido.
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="albion-card rounded-md overflow-hidden">
+                    <button
+                        class="faq-btn w-full flex items-center justify-between p-5 text-left font-display font-bold text-sm sm:text-base text-parchment hover:text-goldBright transition-colors">
+                        <span>Preciso configurar algo difícil?</span>
+                        <svg class="faq-icon w-5 h-5 text-goldAged shrink-0 transition-transform duration-300"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-5 pb-5 pt-3 text-sm text-parchmentMuted leading-relaxed border-t border-bronzeDark/40">
+                        Não! O executável já vai pronto. Você só abre o programa, aponta o mouse para a água, aperta F7
+                        e depois F8. Os sensores de fisgada e minigame se calibram sozinhos.
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="albion-card rounded-md overflow-hidden">
+                    <button
+                        class="faq-btn w-full flex items-center justify-between p-5 text-left font-display font-bold text-sm sm:text-base text-parchment hover:text-goldBright transition-colors">
+                        <span>O Windows Defender pode dar alerta?</span>
+                        <svg class="faq-icon w-5 h-5 text-goldAged shrink-0 transition-transform duration-300"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-5 pb-5 pt-3 text-sm text-parchmentMuted leading-relaxed border-t border-bronzeDark/40">
+                        Sim, como todo software independente compilado em Python sem assinatura digital paga da
+                        Microsoft, o SmartScreen do Windows pode mostrar um falso positivo padrão. No guia rápido que
+                        envio junto, mostro em 20 segundos como liberar com segurança.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. FOOTER MEDIEVAL ==================== -->
+    <footer class="bg-stoneDark border-t-2 border-bronzeDark/70 py-10">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <div class="font-display font-bold text-sm uppercase tracking-widest gold-text">
+                    Auto Fish Albion © 2026
+                </div>
+                <p class="text-xs text-parchmentMuted/75 mt-1">
+                    Ferramenta independente. Não afiliada à Sandbox Interactive GmbH.
+                </p>
+            </div>
+
+            <a href="#" target="_blank" rel="noopener noreferrer"
+                class="telegram-link inline-flex items-center gap-2 px-4 py-2 rounded-md btn-gold-outline font-display text-xs font-bold uppercase tracking-wider">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                </svg>
+                Contato no Telegram
+            </a>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPTS & CONFIGURAÇÃO FÁCIL ==================== -->
+    <script>
+        // =========================================================================
+        // CONFIGURAÇÃO DO TELEGRAM:
+        // Coloque seu número com DDI + DDD (ex: "+5511999999999")
+        // ou seu @usuário (ex: "seu_usuario")
+        // =========================================================================
+        const TELEGRAM_CONTATO = "+5547996621559";
+
+        const formatTelegramUrl = (contato) => {
+            const limpo = String(contato || "").trim();
+            const somenteDigitos = limpo.replace(/[\s()-]/g, "");
+            if (/^\+?\d{8,15}$/.test(somenteDigitos)) {
+                return `https://t.me/${somenteDigitos.startsWith("+") ? somenteDigitos : "+" + somenteDigitos}`;
+            }
+            return `https://t.me/${limpo.replace(/^@/, "")}`;
+        };
+
+        const TELEGRAM_URL = formatTelegramUrl(TELEGRAM_CONTATO);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Aplica o link do Telegram em todos os botões .telegram-link
+            document.querySelectorAll('.telegram-link').forEach(el => {
+                el.setAttribute('href', TELEGRAM_URL);
+            });
+
+            // 2. Menu Mobile
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+                });
+            }
+
+            // 3. Fallback elegante para o vídeo caso demo.mp4 ainda não esteja na pasta
+            const video = document.getElementById('demo-video');
+            const fallback = document.getElementById('video-fallback');
+            const showFallback = () => {
+                if (video) video.classList.add('hidden');
+                if (fallback) fallback.classList.remove('hidden');
+            };
+
+            if (video) {
+                const source = video.querySelector('source');
+                video.addEventListener('error', showFallback);
+                if (source) source.addEventListener('error', showFallback);
+                // Verifica se o vídeo não carregou após um breve intervalo
+                setTimeout(() => {
+                    if (video.readyState === 0 && video.networkState === 3) {
+                        showFallback();
+                    }
+                }, 800);
+            }
+
+            // 4. Acordeão FAQ
+            document.querySelectorAll('.faq-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const content = btn.nextElementSibling;
+                    const icon = btn.querySelector('.faq-icon');
+                    const isOpen = !content.classList.contains('hidden');
+
+                    document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
+                    document.querySelectorAll('.faq-icon').forEach(i => i.classList.remove('rotate-180'));
+
+                    if (!isOpen) {
+                        content.classList.remove('hidden');
+                        if (icon) icon.classList.add('rotate-180');
+                    }
+                });
+            });
+
+            // 5. Animação suave ao rolar
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+
+</html>

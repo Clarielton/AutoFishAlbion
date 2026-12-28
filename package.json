@@ -1,0 +1,9 @@
+{
+  "name": "autofish-albion-site",
+  "version": "1.0.0",
+  "description": "Servidor local Node.js para a página de vendas do Auto Fish Albion",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
