@@ -2,6 +2,7 @@
 
 ## Estrutura do Projeto
 - `index.html`: Página de vendas principal.
+- `favicon.svg`: Ícone (favicon) temático do site.
 - `AUTO FISHING ALBION.mp4`: Vídeo de demonstração exibido na seção **"Veja a Relíquia em Ação"**.
 - `vercel.json`: Configuração de hospedagem estática e cache de vídeo para a Vercel.
 - `.gitignore`: Arquivos e pastas ignorados no controle de versão e deploy.
